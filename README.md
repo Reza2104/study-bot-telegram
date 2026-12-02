@@ -1,13 +1,17 @@
-# Study Bot — PPT Dosen → Paket Belajar via Telegram
+# Study Bot — Ubah Slide PPT Dosen Jadi Paket Belajar Otomatis via Telegram
 
-Bot Telegram pribadi berbasis Python yang mengubah file PowerPoint (`.pptx`) dari dosen menjadi paket belajar berbahasa Indonesia dalam ±1–2 menit:
+**Study Bot** adalah bot Telegram pribadi yang berjalan lokal di laptop Windows dan **100% gratis** (tanpa biaya langganan, tanpa kartu kredit). Cukup kirim file PowerPoint (`.pptx`) dari dosen ke Telegram, lalu dalam ±1–2 menit bot akan mengirim balik paket belajar lengkap berbahasa Indonesia:
 
-- **Ringkasan materi** dalam format **HTML** (mandiri, responsif, enak di laptop) dan/atau **PDF A4** (enak di HP, dicetak via Microsoft Edge headless)
-- **Flashcard HTML interaktif** (mandiri tanpa internet, flip-card, acak, filter, progres *"Sudah Hafal"* di `localStorage`)
-- **Quiz poll bawaan Telegram** bertipe kuis, berbasis **studi kasus standar UKMPPD / uji kompetensi profesi** dengan **5 pilihan jawaban A–E** yang setara panjangnya
-- **Podcast audio** dua suara *(Fase 7 — tahap lanjutan)*
+1. **Ringkasan Materi (HTML & PDF A4)** — rapi, terstruktur per subtopik, lengkap dengan glosarium istilah teknis, dan enak dibaca di laptop maupun HP tanpa internet.
+2. **Flashcard Interaktif (HTML)** — kartu bolak-balik (*flip-card*) yang bisa dibuka offline di browser HP/laptop, lengkap dengan tombol acak dan penanda *"Sudah Hafal"*.
+3. **Quiz Poll Telegram (Studi Kasus A–E)** — 8–10 soal pilihan ganda berbasis studi kasus ala uji kompetensi (UKMPPD/profesi) dengan 5 pilihan jawaban setara dan penjelasan langsung di Telegram.
+4. **Podcast Audio 2 Suara (MP3)** — obrolan santai-edukatif antara dua pembicara Bahasa Indonesia (Ardi & Gadis) + file skrip dialognya, cocok didengarkan sambil jalan/istirahat.
+5. **Membaca Gambar & Diagram (Gemini Vision)** — slide yang berisi peta, grafik, atau infografis ikut dibaca otomatis oleh AI.
+6. **Gabung Banyak PPT (`/gabung`)** — bisa menggabungkan 2–5 file `.pptx` sekaligus menjadi satu paket belajar utuh (cocok untuk persiapan UTS/UAS).
 
-Semua hasil tersimpan rapi secara lokal di folder `data/<mata_kuliah>/<YYYYMMDD-HHMM>_<nama_ppt>/` dan bisa dicek kembali lewat perintah `/riwayat`.
+> **Untuk siapa repo ini?** Cocok untuk mahasiswa yang ingin belajar lebih cepat dari slide kuliah. Siapa pun tinggal unduh repo ini, klik **`setup.bat`**, masukkan token bot Telegram & API key gratis Google AI Studio milik sendiri, lalu jalankan **`run_bot.bat`**.
+
+Semua hasil juga otomatis tersimpan rapi di folder lokal `data/<mata_kuliah>/<YYYYMMDD-HHMM>_<nama_ppt>/` dan bisa dicek lagi lewat `/riwayat`.
 
 ---
 
