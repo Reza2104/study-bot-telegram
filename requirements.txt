@@ -1,0 +1,14 @@
+# Dependensi utama Study Bot (Fase 0-6)
+python-telegram-bot>=22.0
+google-genai>=3.0.0
+python-pptx>=1.0.0
+pydantic>=2.10.0
+Jinja2>=3.1.0
+python-dotenv>=1.0.0
+
+# Pengujian
+pytest>=8.0.0
+
+# Fase 7 (Podcast - dua suara tanpa ffmpeg)
+edge-tts>=7.3.0
+# gTTS>=2.5.0  # opsional fallback jika edge-tts bermasalah

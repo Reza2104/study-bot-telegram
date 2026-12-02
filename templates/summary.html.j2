@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ package.judul_materi }} — Ringkasan Materi</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #1e293b;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .doc-header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 28px 30px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(30, 58, 138, 0.14);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    .doc-header h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.45rem, 3vw, 2rem);
+      line-height: 1.25;
+      font-weight: 700;
+    }
+
+    .meta-line {
+      margin: 0;
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .notice-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 0.92rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-overview {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+    }
+
+    .card-conclusion {
+      background: var(--accent-soft);
+      border-color: #99f6e4;
+    }
+
+    .section-label {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .card-conclusion .section-label {
+      color: var(--accent);
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.25rem;
+      line-height: 1.35;
+      color: #0f172a;
+    }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 22px;
+      margin-bottom: 18px;
+    }
+
+    .toc-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 0 0 8px;
+    }
+
+    .toc-list {
+      margin: 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .toc-list a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .toc-list a:hover {
+      text-decoration: underline;
+    }
+
+    .topic-header {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .topic-num {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .topic-header h2 {
+      margin: 0;
+    }
+
+    .points-list {
+      margin: 0 0 14px;
+      padding-left: 20px;
+    }
+
+    .points-list li {
+      margin-bottom: 6px;
+    }
+
+    .points-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .explanation {
+      background: var(--surface-soft);
+      border-left: 3px solid var(--primary);
+      border-radius: 0 8px 8px 0;
+      padding: 12px 15px;
+      color: var(--text);
+      font-size: 0.96rem;
+    }
+
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .glossary-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .glossary-term {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+      font-size: 0.98rem;
+    }
+
+    .glossary-def {
+      color: var(--text);
+      font-size: 0.92rem;
+      margin: 0;
+    }
+
+    .doc-footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      margin-top: 24px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 12px 10px 32px;
+        font-size: 15px;
+      }
+
+      .doc-header {
+        padding: 20px 18px;
+        border-radius: 12px;
+      }
+
+      .card {
+        padding: 18px 16px;
+        border-radius: 12px;
+      }
+    }
+
+    @page {
+      size: A4;
+      margin: 15mm 14mm;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        background: #ffffff;
+        padding: 0;
+        font-size: 11pt;
+        line-height: 1.5;
+      }
+
+      .container {
+        max-width: 100%;
+      }
+
+      .doc-header {
+        box-shadow: none;
+        padding: 18px 22px;
+        margin-bottom: 14px;
+        break-inside: avoid;
+      }
+
+      .toc {
+        display: none;
+      }
+
+      .card,
+      .notice-box,
+      .glossary-item {
+        box-shadow: none;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .card {
+        padding: 14px 18px;
+        margin-bottom: 12px;
+      }
+
+      .glossary-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      h2 {
+        font-size: 13pt;
+        break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="doc-header">
+      <div class="badge-row">
+        <span class="badge">Mata Kuliah: {{ course_name }}</span>
+        <span class="badge">{{ package.ringkasan.bagian | length }} Bagian</span>
+        {% if package.glosarium %}
+        <span class="badge">{{ package.glosarium | length }} Istilah</span>
+        {% endif %}
+      </div>
+      <h1>{{ package.judul_materi }}</h1>
+      <p class="meta-line">
+        Ringkasan Materi Belajar • Dibuat {{ generated_at }}{% if source_filename %} • Sumber: {{ source_filename }}{% endif %}
+      </p>
+    </header>
+
+    {% if low_text_count > 0 %}
+    <aside class="notice-box">
+      <strong>Catatan slide gambar/diagram:</strong> Terdapat <strong>{{ low_text_count }} slide</strong>
+      {% if low_text_slides %}(Slide {{ low_text_slides | join(", ") }}){% endif %}
+      yang minim teks dan kemungkinan berisi gambar, grafik, atau diagram. Pastikan untuk meninjau slide aslinya secara langsung.
+    </aside>
+    {% endif %}
+
+    <section class="card card-overview" id="gambaran-umum">
+      <span class="section-label">Gambaran Umum</span>
+      <p>{{ package.ringkasan.gambaran_umum }}</p>
+    </section>
+
+    <nav class="toc" aria-label="Daftar Isi">
+      <p class="toc-title">Daftar Isi</p>
+      <ol class="toc-list">
+        {% for bagian in package.ringkasan.bagian %}
+        <li><a href="#bagian-{{ loop.index }}">{{ bagian.judul }}</a></li>
+        {% endfor %}
+        {% if package.glosarium %}
+        <li><a href="#glosarium">Glosarium ({{ package.glosarium | length }} Istilah)</a></li>
+        {% endif %}
+        <li><a href="#kesimpulan">Kesimpulan</a></li>
+      </ol>
+    </nav>
+
+    {% for bagian in package.ringkasan.bagian %}
+    <article class="card" id="bagian-{{ loop.index }}">
+      <div class="topic-header">
+        <span class="topic-num">{{ loop.index }}</span>
+        <h2>{{ bagian.judul }}</h2>
+      </div>
+      <ul class="points-list">
+        {% for poin in bagian.poin_penting %}
+        <li>{{ poin }}</li>
+        {% endfor %}
+      </ul>
+      <div class="explanation">
+        {{ bagian.penjelasan }}
+      </div>
+    </article>
+    {% endfor %}
+
+    {% if package.glosarium %}
+    <section class="card" id="glosarium">
+      <span class="section-label">Istilah Penting</span>
+      <h2>Glosarium</h2>
+      <div class="glossary-grid">
+        {% for item in package.glosarium %}
+        <div class="glossary-item">
+          <div class="glossary-term">{{ item.istilah }}</div>
+          <p class="glossary-def">{{ item.arti }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="card card-conclusion" id="kesimpulan">
+      <span class="section-label">Kesimpulan</span>
+      <p>{{ package.ringkasan.kesimpulan }}</p>
+    </section>
+
+    <footer class="doc-footer">
+      Disusun otomatis oleh Study Bot dari slide materi. Tetap cocokkan angka, rumus, dan definisi penting dengan slide dosen asli.
+    </footer>
+  </main>
+</body>
+</html>

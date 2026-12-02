@@ -1,0 +1,1 @@
+"""Study Bot application package."""

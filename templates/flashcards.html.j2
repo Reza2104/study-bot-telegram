@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ package.judul_materi }} — Flashcard Belajar</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --success: #0f766e;
+      --success-soft: #f0fdfa;
+      --success-border: #5eead4;
+      --back-bg: #0f172a;
+      --back-text: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 14px 40px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .course-pill {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .header h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.2rem, 3vw, 1.55rem);
+      line-height: 1.3;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-meta strong {
+      color: var(--text);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1d4ed8 0%, #0f766e 100%);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 14px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      touch-action: manipulation;
+    }
+
+    button:hover:not(:disabled) {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-known {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    .btn-known.is-marked {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .stage {
+      perspective: 1200px;
+      width: 100%;
+    }
+
+    .flashcard {
+      position: relative;
+      width: 100%;
+      min-height: 290px;
+      transform-style: preserve-3d;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .flashcard.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 18px;
+      padding: 24px 24px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    .card-front {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      color: var(--text);
+    }
+
+    .card-front.known-border {
+      border-color: var(--success);
+    }
+
+    .card-back {
+      background: var(--back-bg);
+      border: 2px solid #1e293b;
+      color: var(--back-text);
+      transform: rotateY(180deg);
+    }
+
+    .face-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .face-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+
+    .card-back .face-label {
+      color: #93c5fd;
+    }
+
+    .known-badge {
+      display: none;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+
+    .card-back .known-badge {
+      background: rgba(15, 118, 110, 0.25);
+      color: #5eead4;
+      border-color: #0f766e;
+    }
+
+    .known-badge.visible {
+      display: inline-block;
+    }
+
+    .card-body {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px 8px;
+      font-size: clamp(1.08rem, 2.6vw, 1.32rem);
+      line-height: 1.55;
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    .face-hint {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .card-back .face-hint {
+      color: #94a3b8;
+    }
+
+    .empty-state {
+      display: none;
+      background: var(--surface);
+      border: 2px dashed var(--success-border);
+      border-radius: 18px;
+      padding: 40px 24px;
+      text-align: center;
+    }
+
+    .empty-state.visible {
+      display: block;
+    }
+
+    .empty-state h2 {
+      margin: 0 0 8px;
+      color: var(--success);
+    }
+
+    .nav-controls {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .known-row {
+      display: flex;
+      justify-content: center;
+    }
+
+    .known-row button {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 0.98rem;
+    }
+
+    .shortcuts {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding-top: 4px;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 2px 6px;
+      font-size: 0.78rem;
+      font-family: inherit;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      box-shadow: 0 1px 0 var(--border);
+    }
+
+    @media (max-width: 560px) {
+      .flashcard {
+        min-height: 260px;
+      }
+
+      .nav-controls {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      #btn-flip {
+        grid-column: 1 / -1;
+        order: -1;
+      }
+
+      .shortcuts {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <span class="course-pill">{{ course_name }}</span>
+      <h1>{{ package.judul_materi }}</h1>
+      <div class="progress-meta">
+        <span id="card-counter">Kartu 1 / {{ package.flashcard | length }}</span>
+        <span id="known-counter">Sudah hafal: <strong>0 / {{ package.flashcard | length }}</strong> (0%)</span>
+      </div>
+      <div class="progress-track" aria-label="Progres hafalan">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </header>
+
+    <section class="toolbar" aria-label="Pengaturan kartu">
+      <div class="toolbar-group">
+        <button type="button" id="btn-filter-all" class="btn-active">Semua</button>
+        <button type="button" id="btn-filter-unknown">Belum Hafal</button>
+      </div>
+      <div class="toolbar-group">
+        <button type="button" id="btn-shuffle">Acak Kartu</button>
+        <button type="button" id="btn-reset">Reset Progres</button>
+      </div>
+    </section>
+
+    <section class="stage" id="card-stage">
+      <div class="flashcard" id="flashcard" role="button" tabindex="0" aria-label="Balik kartu flashcard">
+        <div class="card-face card-front" id="card-front">
+          <div class="face-top">
+            <span class="face-label">Pertanyaan</span>
+            <span class="known-badge" id="badge-front">Sudah Hafal ✓</span>
+          </div>
+          <div class="card-body" id="question-text"></div>
+          <div class="face-hint">Klik kartu atau tekan Spasi untuk melihat jawaban</div>
+        </div>
+        <div class="card-face card-back">
+          <div class="face-top">
+            <span class="face-label">Jawaban</span>
+            <span class="known-badge" id="badge-back">Sudah Hafal ✓</span>
+          </div>
+          <div class="card-body" id="answer-text"></div>
+          <div class="face-hint">Klik kartu atau tekan Spasi untuk kembali ke pertanyaan</div>
+        </div>
+      </div>
+
+      <div class="empty-state" id="empty-state">
+        <h2>Semua kartu sudah hafal!</h2>
+        <p>Keren! Tidak ada kartu tersisa di daftar Belum Hafal.</p>
+        <button type="button" id="btn-show-all-empty" class="btn-primary">Tampilkan Semua Kartu</button>
+      </div>
+    </section>
+
+    <section class="known-row">
+      <button type="button" id="btn-known" class="btn-known">✓ Tandai Sudah Hafal</button>
+    </section>
+
+    <nav class="nav-controls" aria-label="Navigasi kartu">
+      <button type="button" id="btn-prev">← Sebelumnya</button>
+      <button type="button" id="btn-flip" class="btn-primary">Balik Kartu</button>
+      <button type="button" id="btn-next">Berikutnya →</button>
+    </nav>
+
+    <p class="shortcuts">
+      Pintasan keyboard: <kbd>Spasi</kbd> Balik kartu • <kbd>←</kbd> / <kbd>→</kbd> Pindah kartu • <kbd>H</kbd> Tandai hafal • <kbd>A</kbd> Acak
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = {{ storage_key_json | safe }};
+      const ALL_CARDS = {{ cards_json | safe }};
+
+      let knownSet = loadKnownSet();
+      let filterMode = "all"; // "all" | "unknown"
+      let order = ALL_CARDS.map((_, idx) => idx);
+      let currentPos = 0;
+      let isFlipped = false;
+
+      const elFlashcard = document.getElementById("flashcard");
+      const elCardFront = document.getElementById("card-front");
+      const elEmpty = document.getElementById("empty-state");
+      const elQuestion = document.getElementById("question-text");
+      const elAnswer = document.getElementById("answer-text");
+      const elCardCounter = document.getElementById("card-counter");
+      const elKnownCounter = document.getElementById("known-counter");
+      const elProgressFill = document.getElementById("progress-fill");
+      const elBadgeFront = document.getElementById("badge-front");
+      const elBadgeBack = document.getElementById("badge-back");
+
+      const btnPrev = document.getElementById("btn-prev");
+      const btnNext = document.getElementById("btn-next");
+      const btnFlip = document.getElementById("btn-flip");
+      const btnKnown = document.getElementById("btn-known");
+      const btnShuffle = document.getElementById("btn-shuffle");
+      const btnReset = document.getElementById("btn-reset");
+      const btnFilterAll = document.getElementById("btn-filter-all");
+      const btnFilterUnknown = document.getElementById("btn-filter-unknown");
+      const btnShowAllEmpty = document.getElementById("btn-show-all-empty");
+
+      function loadKnownSet() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return new Set();
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            return new Set(parsed.filter((i) => Number.isInteger(i) && i >= 0 && i < ALL_CARDS.length));
+          }
+        } catch (_err) {
+          // Ignore storage errors in restricted environments.
+        }
+        return new Set();
+      }
+
+      function saveKnownSet() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(knownSet)));
+        } catch (_err) {
+          // Ignore storage errors in restricted environments.
+        }
+      }
+
+      function getVisibleIndices() {
+        if (filterMode === "unknown") {
+          return order.filter((idx) => !knownSet.has(idx));
+        }
+        return order;
+      }
+
+      function setFlipped(nextState) {
+        isFlipped = nextState;
+        elFlashcard.classList.toggle("is-flipped", isFlipped);
+      }
+
+      function render() {
+        const total = ALL_CARDS.length;
+        const knownCount = knownSet.size;
+        const percent = total > 0 ? Math.round((knownCount / total) * 100) : 0;
+
+        elKnownCounter.innerHTML = "Sudah hafal: <strong>" + knownCount + " / " + total + "</strong> (" + percent + "%)";
+        elProgressFill.style.width = percent + "%";
+
+        btnFilterAll.classList.toggle("btn-active", filterMode === "all");
+        btnFilterUnknown.classList.toggle("btn-active", filterMode === "unknown");
+
+        const visible = getVisibleIndices();
+        if (visible.length === 0) {
+          elFlashcard.style.display = "none";
+          elEmpty.classList.add("visible");
+          elCardCounter.textContent = "Kartu 0 / 0";
+          btnPrev.disabled = true;
+          btnNext.disabled = true;
+          btnFlip.disabled = true;
+          btnKnown.disabled = true;
+          return;
+        }
+
+        elFlashcard.style.display = "block";
+        elEmpty.classList.remove("visible");
+        btnFlip.disabled = false;
+        btnKnown.disabled = false;
+
+        if (currentPos >= visible.length) currentPos = visible.length - 1;
+        if (currentPos < 0) currentPos = 0;
+
+        const cardIdx = visible[currentPos];
+        const card = ALL_CARDS[cardIdx];
+        const isKnown = knownSet.has(cardIdx);
+
+        elQuestion.textContent = card.pertanyaan;
+        elAnswer.textContent = card.jawaban;
+        elCardCounter.textContent = "Kartu " + (currentPos + 1) + " / " + visible.length;
+
+        elCardFront.classList.toggle("known-border", isKnown);
+        elBadgeFront.classList.toggle("visible", isKnown);
+        elBadgeBack.classList.toggle("visible", isKnown);
+
+        btnKnown.classList.toggle("is-marked", isKnown);
+        btnKnown.textContent = isKnown ? "✓ Sudah Hafal (Klik untuk batal)" : "✓ Tandai Sudah Hafal";
+
+        btnPrev.disabled = currentPos <= 0;
+        btnNext.disabled = currentPos >= visible.length - 1;
+      }
+
+      function goNext() {
+        const visible = getVisibleIndices();
+        if (currentPos < visible.length - 1) {
+          currentPos += 1;
+          setFlipped(false);
+          render();
+        }
+      }
+
+      function goPrev() {
+        if (currentPos > 0) {
+          currentPos -= 1;
+          setFlipped(false);
+          render();
+        }
+      }
+
+      function toggleFlip() {
+        if (getVisibleIndices().length === 0) return;
+        setFlipped(!isFlipped);
+      }
+
+      function toggleKnown() {
+        const visible = getVisibleIndices();
+        if (visible.length === 0) return;
+        const cardIdx = visible[currentPos];
+        if (knownSet.has(cardIdx)) {
+          knownSet.delete(cardIdx);
+        } else {
+          knownSet.add(cardIdx);
+        }
+        saveKnownSet();
+        if (filterMode === "unknown") {
+          setFlipped(false);
+        }
+        render();
+      }
+
+      function shuffleCards() {
+        for (let i = order.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = order[i];
+          order[i] = order[j];
+          order[j] = tmp;
+        }
+        currentPos = 0;
+        setFlipped(false);
+        render();
+      }
+
+      function resetProgress() {
+        knownSet.clear();
+        saveKnownSet();
+        filterMode = "all";
+        order = ALL_CARDS.map((_, idx) => idx);
+        currentPos = 0;
+        setFlipped(false);
+        render();
+      }
+
+      elFlashcard.addEventListener("click", toggleFlip);
+      btnFlip.addEventListener("click", toggleFlip);
+      btnPrev.addEventListener("click", goPrev);
+      btnNext.addEventListener("click", goNext);
+      btnKnown.addEventListener("click", toggleKnown);
+      btnShuffle.addEventListener("click", shuffleCards);
+      btnReset.addEventListener("click", resetProgress);
+
+      btnFilterAll.addEventListener("click", function () {
+        filterMode = "all";
+        currentPos = 0;
+        setFlipped(false);
+        render();
+      });
+
+      btnFilterUnknown.addEventListener("click", function () {
+        filterMode = "unknown";
+        currentPos = 0;
+        setFlipped(false);
+        render();
+      });
+
+      btnShowAllEmpty.addEventListener("click", function () {
+        filterMode = "all";
+        currentPos = 0;
+        setFlipped(false);
+        render();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.target && ["INPUT", "TEXTAREA"].includes(event.target.tagName)) return;
+        if (event.code === "Space") {
+          event.preventDefault();
+          toggleFlip();
+        } else if (event.key === "ArrowRight") {
+          event.preventDefault();
+          goNext();
+        } else if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          goPrev();
+        } else if (event.key === "h" || event.key === "H") {
+          event.preventDefault();
+          toggleKnown();
+        } else if (event.key === "a" || event.key === "A") {
+          event.preventDefault();
+          shuffleCards();
+        }
+      });
+
+      // Touch swipe navigation on mobile browsers.
+      let touchStartX = null;
+      elFlashcard.addEventListener("touchstart", function (event) {
+        if (event.changedTouches && event.changedTouches.length === 1) {
+          touchStartX = event.changedTouches[0].clientX;
+        }
+      }, { passive: true });
+
+      elFlashcard.addEventListener("touchend", function (event) {
+        if (touchStartX === null || !event.changedTouches || event.changedTouches.length !== 1) return;
+        const deltaX = event.changedTouches[0].clientX - touchStartX;
+        touchStartX = null;
+        if (Math.abs(deltaX) > 60) {
+          if (deltaX < 0) goNext();
+          else goPrev();
+        }
+      }, { passive: true });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

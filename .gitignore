@@ -1,0 +1,28 @@
+# Rahasia & konfigurasi lokal
+.env
+.env.*
+!.env.example
+
+# Output materi & log
+data/
+logs/
+
+# Virtual environment
+venv/
+.venv/
+
+# Python cache & test artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS & editor
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/
